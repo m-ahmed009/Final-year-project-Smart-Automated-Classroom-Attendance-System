@@ -1,73 +1,424 @@
 {% extends 'faculty/layouts/app.html' %}
 {% load static %}
 
-{% block title %}Attendance Roaster{% endblock %}
+{% block title %}FRAS | Attendance Roster{% endblock %}
+
+{% block css %}
+<style>
+    /* Premium UI Styles */
+    .roster-container {
+        padding: 20px;
+        font-family: 'Inter', -apple-system, sans-serif;
+    }
+    .course-banner {
+        background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+        color: white;
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 20px 40px rgba(79, 70, 229, 0.25);
+        margin-bottom: 35px;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+    .course-banner::after {
+        content: '';
+        position: absolute;
+        top: -30%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    .btn-back {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        color: white;
+        border: 1px solid rgba(255,255,255,0.4);
+        border-radius: 12px;
+        padding: 10px 20px;
+        font-weight: 600;
+        text-decoration: none !important;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s ease;
+        z-index: 1;
+    }
+    .btn-back:hover {
+        background: white;
+        color: #7c3aed;
+        transform: translateY(-2px);
+    }
+    .info-widget {
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        border: 1px solid #f1f5f9;
+        height: 100%;
+        transition: transform 0.3s ease;
+    }
+    .info-widget:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 35px rgba(0,0,0,0.06);
+    }
+    .widget-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+        border-bottom: 2px dashed #f1f5f9;
+        padding-bottom: 15px;
+    }
+    .widget-icon {
+        width: 45px;
+        height: 45px;
+        border-radius: 14px;
+        background: #f3e8ff;
+        color: #9333ea;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .widget-icon-blue { background: #eff6ff; color: #3b82f6; }
+    .widget-icon-green { background: #dcfce7; color: #22c55e; }
+    .widget-title {
+        font-size: 18px;
+        font-weight: 800;
+        color: #1e293b;
+        margin: 0;
+    }
+    .data-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #f8fafc;
+    }
+    .data-row:last-child {
+        margin-bottom: 0;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+    .data-label {
+        color: #64748b;
+        font-weight: 600;
+        font-size: 14.5px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .data-value {
+        color: #0f172a;
+        font-weight: 700;
+        font-size: 15px;
+    }
+    
+    .table-card {
+        background: #ffffff;
+        border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        border: 1px solid #f1f5f9;
+        overflow: hidden;
+        margin-top: 10px;
+    }
+    .table-header {
+        padding: 25px 30px;
+        background: #f8fafc;
+        border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+    }
+    .table-container {
+        padding: 0;
+        overflow-x: auto;
+    }
+    .custom-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+    .custom-table th {
+        background: white;
+        color: #64748b;
+        font-weight: 700;
+        padding: 18px 30px;
+        text-transform: uppercase;
+        font-size: 13px;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #f1f5f9;
+    }
+    .custom-table td {
+        padding: 18px 30px;
+        color: #475569;
+        font-weight: 500;
+        border-bottom: 1px solid #f8fafc;
+        vertical-align: middle;
+    }
+    .custom-table tr:hover td {
+        background: #f8fafc;
+    }
+    .badge-marked {
+        background: #dcfce7;
+        color: #16a34a;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .badge-pending {
+        background: #fef3c7;
+        color: #d97706;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .btn-action {
+        background: #eff6ff;
+        color: #4f46e5;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 18px;
+        font-weight: 700;
+        font-size: 13px;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .btn-action:hover {
+        background: #4f46e5;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(79, 70, 229, 0.2);
+    }
+    
+    /* Modern Modal Styling */
+    .modal-content {
+        border-radius: 24px;
+        border: none;
+        box-shadow: 0 25px 60px rgba(0,0,0,0.15);
+        overflow: hidden;
+    }
+    .modal-header {
+        background: #f8fafc;
+        border-bottom: 1px solid #f1f5f9;
+        padding: 25px 30px;
+    }
+    .modal-body {
+        padding: 30px;
+    }
+    .modal-btn {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 16px 20px;
+        border-radius: 16px;
+        font-weight: 700;
+        font-size: 15px;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+        text-align: left;
+        margin-bottom: 15px;
+        color: #1e293b;
+        text-decoration: none !important;
+    }
+    .modal-btn:last-child { margin-bottom: 0; }
+    
+    .btn-camera {
+        background: #dcfce7;
+        color: #15803d;
+        border-color: #bbf7d0;
+    }
+    .btn-camera:hover {
+        background: #16a34a;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(22, 163, 74, 0.2);
+    }
+    .btn-camera .icon-box { background: rgba(255,255,255,0.5); color: inherit; }
+    
+    .btn-log {
+        background: #e0f2fe;
+        color: #0369a1;
+        border-color: #bae6fd;
+    }
+    .btn-log:hover {
+        background: #0284c7;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(2, 132, 199, 0.2);
+    }
+    
+    .btn-manual {
+        background: #fef3c7;
+        color: #b45309;
+        border-color: #fde68a;
+    }
+    .btn-manual:hover {
+        background: #d97706;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(217, 119, 6, 0.2);
+    }
+    
+    .modal-btn .icon-box {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.5);
+    }
+    
+    span > svg.feather { flex-shrink: 0; vertical-align: middle; }
+</style>
+{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-md-12">
-        <div class="card">
-            <div class="card-body">
-                <div class="row mb-3">
-                    <div class="col-md-8">
-                        <h5 class="card-title">
-                            <i class="feather icon-book"></i> <b>Course:</b> {{ course.name|upper }}
-                        </h5>
-                        <p class="card-text">
-                            <i class="feather icon-hash"></i> <b>Course Code:</b> {{ course.course_id }}
-                        </p>
+<section class="roster-container">
+    <div class="row">
+        <div class="col-12">
+            <!-- Course Banner -->
+            <div class="course-banner">
+                <div style="z-index: 1;">
+                    <h1 style="color: white; font-size: 32px; font-weight: 800; margin: 0 0 10px 0; display: flex; align-items: center; gap: 15px;">
+                        <span style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 16px; display: inline-flex;">
+                            <i data-feather="book-open" style="width: 28px; height: 28px; flex-shrink: 0;"></i>
+                        </span>
+                        {{ course.name|upper }}
+                    </h1>
+                    <div style="color: rgba(255,255,255,0.9); font-size: 16px; font-weight: 500; display: flex; gap: 20px; align-items: center;">
+                        <span style="display: flex; align-items: center; gap: 8px;"><i data-feather="credit-card" style="width: 16px; height: 16px;"></i> {{ course.course_id }}</span>
+                        <span style="display: flex; align-items: center; gap: 8px;"><i data-feather="award" style="width: 16px; height: 16px;"></i> {{ course.program.degree_type }}</span>
                     </div>
                 </div>
+                <!-- You can add a back button if applicable, but currently none existed -->
+            </div>
+        </div>
+    </div>
 
-                <div class="row mb-3">
-                    <div class="col-md-8">
-                        <p class="card-text">
-                            <i class="feather icon-calendar"></i> <b>Academic Term / Semester:</b> {{ sem_course.semester.semester_name }}
-                        </p>
-                        <p class="card-text">
-                            <i class="feather icon-book-open"></i> <b>Career\Degree:</b> {{ course.program.degree_type }}
-                        </p>
+    <div class="row">
+        <!-- Academic Info -->
+        <div class="col-lg-6 mb-4">
+            <div class="info-widget">
+                <div class="widget-header">
+                    <div class="widget-icon">
+                        <i data-feather="bookmark"></i>
+                    </div>
+                    <h3 class="widget-title">Academic Details</h3>
+                </div>
+                <div class="widget-body">
+                    <div class="data-row">
+                        <span class="data-label"><i data-feather="calendar" style="width: 16px;"></i> Semester</span>
+                        <span class="data-value">{{ sem_course.semester.semester_name }}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label"><i data-feather="grid" style="width: 16px;"></i> Section</span>
+                        <span class="data-value">{{ section|default:"N/A" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Schedule Info -->
+        <div class="col-lg-6 mb-4">
+            <div class="info-widget">
+                <div class="widget-header">
+                    <div class="widget-icon widget-icon-blue">
+                        <i data-feather="clock"></i>
+                    </div>
+                    <h3 class="widget-title">Schedule Information</h3>
+                </div>
+                <div class="widget-body">
+                    <div class="data-row">
+                        <span class="data-label"><i data-feather="map-pin" style="width: 16px;"></i> Room / Time</span>
+                        <span class="data-value">{{ schedule|default:"Not Scheduled" }}</span>
+                    </div>
+                    <div class="data-row">
+                        <span class="data-label"><i data-feather="users" style="width: 16px;"></i> Assigned To</span>
+                        <span class="data-value">{{ faculty_name }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Roster Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="table-card">
+                <div class="table-header">
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <div class="widget-icon widget-icon-green" style="width: 40px; height: 40px; border-radius: 12px;">
+                            <i data-feather="check-circle" style="width: 20px;"></i>
+                        </div>
+                        <h3 class="widget-title">Attendance Sessions</h3>
                     </div>
                 </div>
                 
-                <hr>
-                
-                <div class="table-responsive">
-                    <table class="table table-bordered table-striped">
-                        <thead class="thead-light">
+                <div class="table-container">
+                    <table class="custom-table">
+                        <thead>
                             <tr>
-                                <th>Sr no.</th>
-                                <th>Class Date</th>
-                                <th>Day</th>
-                                <th>From</th>
-                                <th>To</th>
-                                <th>Marked</th>
-                                <th>Action</th>
+                                <th style="width: 8%;">Sr no.</th>
+                                <th style="width: 15%;">Class Date</th>
+                                <th style="width: 15%;">Day</th>
+                                <th style="width: 10%;">From</th>
+                                <th style="width: 10%;">To</th>
+                                <th style="width: 15%;">Status</th>
+                                <th style="width: 20%;">Action</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for row in attendance_data %}
                             <tr>
-                                <td>{{ row.sr }}</td>
-                                <td>{{ row.date|date:"d-M-Y" }}</td>
-                                <td>{{ row.day }}</td>
-                                <td>{{ row.from_time }}</td>
-                                <td>{{ row.to_time }}</td>
+                                <td><span style="background: #f1f5f9; padding: 6px 12px; border-radius: 10px; font-weight: 700; color: #64748b;">{{ row.sr }}</span></td>
+                                <td><div style="font-weight: 600; color: #334155; display: flex; align-items: center;"><i data-feather="calendar" style="width: 14px; margin-right: 8px; color: #94a3b8;"></i> {{ row.date|date:"d-M-Y" }}</div></td>
+                                <td><span style="color: #475569; font-weight: 600;">{{ row.day }}</span></td>
+                                <td><span style="color: #64748b; font-weight: 600;"><i data-feather="clock" style="width: 12px; margin-right: 4px;"></i> {{ row.from_time }}</span></td>
+                                <td><span style="color: #64748b; font-weight: 600;"><i data-feather="clock" style="width: 12px; margin-right: 4px;"></i> {{ row.to_time }}</span></td>
                                 <td>
                                     {% if row.marked %}
-                                        <i class="feather icon-check text-success"></i> Marked
+                                        <span class="badge-marked"><i data-feather="check" style="width: 14px;"></i> Marked</span>
                                     {% else %}
-                                        <i class="feather icon-x text-danger"></i> Pending
+                                        <span class="badge-pending"><i data-feather="x" style="width: 14px;"></i> Pending</span>
                                     {% endif %}
                                 </td>
                                 <td>
-                                    <button class="btn btn-primary" data-toggle="modal" data-target="#attendanceModal{{ row.session_id }}">
-                                        <i class="feather icon-edit"></i> Attendance Menu
+                                    <button class="btn-action" data-toggle="modal" data-target="#attendanceModal{{ row.session_id }}">
+                                        <i data-feather="edit-2" style="width: 14px;"></i> Menu
                                     </button>
                                 </td>
                             </tr>
                             {% empty %}
-                            <tr><td colspan="7" class="text-center">No attendance records found.</td></tr>
+                            <tr>
+                                <td colspan="7">
+                                    <div style="padding: 50px; text-align: center; color: #64748b;">
+                                        <i data-feather="inbox" style="width: 48px; height: 48px; color: #cbd5e1; margin-bottom: 15px;"></i>
+                                        <h4 style="font-weight: 700; color: #475569;">No Sessions Found</h4>
+                                        <p style="margin: 0;">No attendance sessions are scheduled for this course yet.</p>
+                                    </div>
+                                </td>
+                            </tr>
                             {% endfor %}
                         </tbody>
                     </table>
@@ -75,86 +426,82 @@
             </div>
         </div>
     </div>
-</div>
+</section>
 
-<!-- Modal for each attendance session -->
+<!-- Modals for Attendance Actions -->
 {% for row in attendance_data %}
 <div class="modal fade" id="attendanceModal{{ row.session_id }}" tabindex="-1" role="dialog" aria-labelledby="attendanceModalLabel{{ row.session_id }}" aria-hidden="true">
-    <div class="modal-dialog" role="document">
+    <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="attendanceModalLabel{{ row.session_id }}">
-                    Attendance Options - {{ row.date|date:"d-M-Y" }}
+                <h5 class="modal-title" id="attendanceModalLabel{{ row.session_id }}" style="font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 10px;">
+                    <i data-feather="sliders" style="color: #7c3aed;"></i> Attendance Options
                 </h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="border: none; background: transparent; font-size: 28px; color: #64748b; cursor: pointer;">
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <div class="modal-body">
-                <div class="btn-group-vertical w-100">
-                    <!-- Camera-based Attendance -->
-                    <a href="{% url 'camera_attendance' sem_course_id=sem_course.id attendance_id=row.session_id %}" 
-                       class="btn btn-success mb-2">
-                        <i class="feather icon-camera"></i> Take Attendance (Camera)
+            <div class="modal-body" style="background: #f8fafc;">
+                
+                <div style="text-align: center; margin-bottom: 25px;">
+                    <div style="background: white; display: inline-flex; padding: 8px 20px; border-radius: 20px; border: 1px solid #e2e8f0; font-weight: 700; color: #475569;">
+                        <i data-feather="calendar" style="width: 16px; margin-right: 8px; color: #94a3b8;"></i> {{ row.date|date:"d-M-Y" }}
+                    </div>
+                </div>
+
+                <div class="d-flex flex-column">
+                    <!-- Camera Attendance -->
+                    <a href="{% url 'camera_attendance' sem_course_id=sem_course.id attendance_id=row.session_id %}" class="modal-btn btn-camera">
+                        <div class="icon-box"><i data-feather="camera"></i></div>
+                        <div>
+                            <div style="font-size: 16px; margin-bottom: 2px;">Take Attendance (AI Camera)</div>
+                            <div style="font-size: 12px; font-weight: 600; opacity: 0.8;">Automated face recognition</div>
+                        </div>
                     </a>
 
                     <!-- Attendance Log -->
-                    <a href="{% url 'attendance_log' %}?sem_course_id={{ sem_course.id }}&date={{ row.date|date:'Y-m-d' }}" 
-                       class="btn btn-info mb-2">
-                        <i class="feather icon-list"></i> View Attendance Log
+                    <a href="{% url 'attendance_log' %}?sem_course_id={{ sem_course.id }}&date={{ row.date|date:'Y-m-d' }}" class="modal-btn btn-log">
+                        <div class="icon-box"><i data-feather="list"></i></div>
+                        <div>
+                            <div style="font-size: 16px; margin-bottom: 2px;">View Attendance Log</div>
+                            <div style="font-size: 12px; font-weight: 600; opacity: 0.8;">See present and absent students</div>
+                        </div>
                     </a>
 
-                    <!-- Manual Attendance Entry -->
-                    <a href="{% url 'mark_attendance_for_date' sem_course_id=sem_course.id attendance_id=row.session_id %}" 
-                       class="btn btn-warning">
-                        <i class="feather icon-edit"></i> Manual Attendance Entry
+                    <!-- Manual Attendance -->
+                    <a href="{% url 'mark_attendance_for_date' sem_course_id=sem_course.id attendance_id=row.session_id %}" class="modal-btn btn-manual">
+                        <div class="icon-box"><i data-feather="edit-3"></i></div>
+                        <div>
+                            <div style="font-size: 16px; margin-bottom: 2px;">Manual Attendance Entry</div>
+                            <div style="font-size: 12px; font-weight: 600; opacity: 0.8;">Manually override or update</div>
+                        </div>
                     </a>
                 </div>
+
             </div>
         </div>
     </div>
 </div>
 {% endfor %}
+
 {% endblock %}
 
 {% block js %}
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.9.3/dist/umd/popper.min.js"></script>
 <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
-
-<style>
-    /* Add highlight styles for the attendance menu buttons */
-    .btn-group-vertical .btn:hover,
-    .btn-group-vertical .btn:focus,
-    .btn-group-vertical .btn:active {
-        box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
-        transform: translateY(-2px);
-        transition: all 0.3s ease;
-    }
-    
-    /* Add active state for the course menu item */
-    .nav-item a[href*="faculty_cources_index"] {
-        background-color: rgba(115, 103, 240, 0.12);
-        color: #7367f0;
-        font-weight: 500;
-        border-radius: 4px;
-    }
-</style>
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
 
 <script>
 $(document).ready(function() {
+    // Initialize feather icons
+    feather.replace();
+
     // Initialize tooltips
     $('[data-toggle="tooltip"]').tooltip();
     
     // Highlight the Courses menu item in the main navigation
     $('.nav-item a[href*="faculty_cources_index"]').closest('.nav-item').addClass('active');
-    
-    // Add animation effect to attendance option buttons
-    $('.btn-group-vertical .btn').hover(function() {
-        $(this).addClass('active');
-    }, function() {
-        $(this).removeClass('active');
-    });
 });
 </script>
 {% endblock %}

@@ -81,7 +81,7 @@ DATABASES = {
     'default': {
         'ENGINE': 'mssql',
         'NAME': 'SACAS',  # database name
-        'HOST': r'DESKTOP-7EGFVFS\SQLEXPRESS',  # Server name
+        'HOST': r'localhost\SQLEXPRESS',  # Server name
         'PORT': '',  
         'OPTIONS': {
             'driver': 'ODBC Driver 17 for SQL Server',  
@@ -148,6 +148,6 @@ EMAIL_HOST = "smtp.gmail.com"
 EMAIL_USE_TLS = True  # TLS ko enable karein
 EMAIL_USE_SSL = False  # SSL ko disable karein
 EMAIL_PORT = 587  #  TLS ka port 587 hai
-EMAIL_HOST_USER = "johnywanda872@gmail.com"
-EMAIL_HOST_PASSWORD = "amph ivwn cuve ocjl"  # Gmail App Password
+EMAIL_HOST_USER = "workplace0012@gmail.com"
+EMAIL_HOST_PASSWORD = "fooc vurb cape mjlq"  # Gmail App Password
 DEFAULT_FROM_EMAIL = EMAIL_HOST_USER

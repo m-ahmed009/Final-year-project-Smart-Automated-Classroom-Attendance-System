@@ -84,7 +84,11 @@
                 <li class="navigation-header"><span>Faculty Academics</span></li>
 
             <li class="nav-item">
-                <a href="{% url 'faculty_cources_index' %}"> <i class="feather icon-user"></i></i><span class="menu-title" data-i18n="User">Courses</span></a>
+                <a href="{% url 'faculty_cources_index' %}"> <i class="feather icon-book-open"></i><span class="menu-title" data-i18n="User">Courses</span></a>
+            </li>
+            
+            <li class="nav-item">
+                <a href="{% url 'attendance_log' %}"> <i class="feather icon-check-square"></i><span class="menu-title" data-i18n="Attendances">Attendances</span></a>
             </li>
 
 
@@ -117,16 +121,16 @@
     // Retain active state on page reload based on href
     var currentPath = window.location.pathname;
     
-    // Check if the current path is related to attendance
-    var isAttendancePage = currentPath.includes('attendance') || 
-                           currentPath.includes('takeattendance') || 
+    // Check if the current path is related to attendance actions inside courses
+    var isAttendancePage = currentPath.includes('takeattendance') || 
                            currentPath.includes('attendance_roaster') || 
-                           currentPath.includes('attendance_log') || 
                            currentPath.includes('mark_attendance');
     
     if (isAttendancePage) {
-      // If it's an attendance page, highlight the Courses menu item
+      // If it's an attendance roaster/action page, highlight the Courses menu item
       $('a[href="{% url 'faculty_cources_index' %}"]').closest('.nav-item').addClass('active');
+    } else if (currentPath.includes('attendance-log') || currentPath.includes('attendance_log') || currentPath === "{% url 'attendance_log' %}") {
+      $('a[href="{% url 'attendance_log' %}"]').closest('.nav-item').addClass('active');
     } else {
       // For other pages, highlight based on the current path
       $('.nav-item a').each(function() {

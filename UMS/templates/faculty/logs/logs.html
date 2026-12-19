@@ -5,140 +5,384 @@
 {% load static %}
 
 {% block css %}
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.1/css/jquery.dataTables.min.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.1/css/dataTables.bootstrap4.min.css">
 <style>
-    .summary-card {
-        background: #f8f9fa;
-        padding: 15px;
-        border-radius: 10px;
-        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    /* Premium UI Styles */
+    .log-container {
+        padding: 20px;
+        font-family: 'Inter', -apple-system, sans-serif;
     }
-    .badge {
-        font-size: 0.9rem;
+    .page-header {
+        background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+        color: white;
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 20px 40px rgba(79, 70, 229, 0.25);
+        margin-bottom: 35px;
+        position: relative;
+        overflow: hidden;
+    }
+    .page-header::after {
+        content: '';
+        position: absolute;
+        top: -30%;
+        right: -10%;
+        width: 300px;
+        height: 300px;
+        background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 70%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+    
+    .stat-widget {
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        border: 1px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        gap: 25px;
+        height: 100%;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .stat-widget:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        border-color: #e2e8f0;
+    }
+    .stat-icon {
+        width: 65px;
+        height: 65px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+    .stat-icon svg { width: 32px; height: 32px; flex-shrink: 0; }
+    
+    .icon-purple { background: #f3e8ff; color: #9333ea; }
+    .icon-blue { background: #eff6ff; color: #3b82f6; }
+    .icon-green { background: #dcfce7; color: #22c55e; }
+    .icon-red { background: #fee2e2; color: #ef4444; }
+
+    .table-card {
+        background: #ffffff;
+        border-radius: 24px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        border: 1px solid #f1f5f9;
+        padding: 30px;
+        margin-top: 10px;
     }
     .filter-container {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 20px;
+        margin-bottom: 25px;
+        padding-bottom: 20px;
+        border-bottom: 2px dashed #f1f5f9;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+    .filter-container h4 {
+        margin: 0;
+        font-weight: 800;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 12px;
     }
     .date-filter {
         display: flex;
         align-items: center;
+        background: #f8fafc;
+        padding: 8px 15px;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+    }
+    .date-filter label {
+        margin: 0 10px 0 0;
+        font-weight: 600;
+        color: #64748b;
     }
     .date-filter input {
-        margin-left: 10px;
-        padding: 5px;
-        border-radius: 5px;
-        border: 1px solid #ccc;
+        border: none;
+        background: transparent;
+        font-weight: 600;
+        color: #0f172a;
+        outline: none;
     }
+    
+    /* DataTable Customization */
+    .dataTables_wrapper .dataTables_length select,
+    .dataTables_wrapper .dataTables_filter input {
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 6px 12px;
+        outline: none;
+    }
+    .dataTables_wrapper .dataTables_filter input:focus {
+        border-color: #7c3aed;
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.1);
+    }
+    table.dataTable {
+        border-collapse: collapse !important;
+        width: 100% !important;
+        margin-top: 15px !important;
+        margin-bottom: 15px !important;
+    }
+    table.dataTable thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-weight: 700;
+        padding: 15px 20px !important;
+        text-transform: uppercase;
+        font-size: 13px;
+        letter-spacing: 0.5px;
+        border-bottom: 2px solid #f1f5f9 !important;
+        border-top: none !important;
+    }
+    table.dataTable tbody td {
+        padding: 15px 20px !important;
+        color: #475569;
+        font-weight: 500;
+        border-bottom: 1px solid #f8fafc !important;
+        vertical-align: middle;
+    }
+    table.dataTable tbody tr:hover td {
+        background: #f8fafc;
+    }
+    .badge-present {
+        background: #dcfce7;
+        color: #16a34a;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    .badge-absent {
+        background: #fee2e2;
+        color: #dc2626;
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 13px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    span > svg.feather { flex-shrink: 0; vertical-align: middle; }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container mt-5">
+<section class="log-container">
+    <div class="row">
+        <div class="col-12">
+            <!-- Page Header -->
+            <div class="page-header">
+                <div style="z-index: 1; position: relative;">
+                    <h1 style="color: white; font-size: 32px; font-weight: 800; margin: 0 0 10px 0; display: flex; align-items: center; gap: 15px;">
+                        <span style="background: rgba(255,255,255,0.2); padding: 12px; border-radius: 16px; display: inline-flex;">
+                            <i data-feather="file-text" style="width: 28px; height: 28px; flex-shrink: 0;"></i>
+                        </span>
+                        Attendance Log
+                    </h1>
+                    <div style="color: rgba(255,255,255,0.9); font-size: 16px; font-weight: 500; display: flex; gap: 20px; align-items: center;">
+                        <span style="display: flex; align-items: center; gap: 8px;"><i data-feather="book" style="width: 16px; height: 16px;"></i> Course: {{ course_name|default:"N/A" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Row -->
     <div class="row mb-4">
-        <div class="col-md-4">
-            <div class="summary-card">
-                <h5>Course Name</h5>
-                <h3>{{ course_name }}</h3>
+        <!-- Total Students -->
+        <div class="col-lg-4 col-md-4 mb-4 mb-lg-0">
+            <div class="stat-widget">
+                <div class="stat-icon icon-blue">
+                    <i data-feather="users"></i>
+                </div>
+                <div>
+                    <h2 style="margin: 0 0 5px 0; font-size: 32px; font-weight: 800; color: #1e293b;">{{ total_students }}</h2>
+                    <p style="margin: 0; color: #64748b; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Total Students</p>
+                </div>
             </div>
         </div>
-              
-        <div class="col-md-4">
-            <div class="summary-card">
-                <h5>Total Students</h5>
-                <h3>{{ total_students }}</h3>
+
+        <!-- Present Students -->
+        <div class="col-lg-4 col-md-4 mb-4 mb-lg-0">
+            <div class="stat-widget">
+                <div class="stat-icon icon-green">
+                    <i data-feather="user-check"></i>
+                </div>
+                <div>
+                    <h2 style="margin: 0 0 5px 0; font-size: 32px; font-weight: 800; color: #16a34a;">{{ present_students }}</h2>
+                    <p style="margin: 0; color: #64748b; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Present Students</p>
+                </div>
             </div>
         </div>
-        <div class="col-md-4">
-            <div class="summary-card">
-                <h5>Present Students</h5>
-                <h3 class="text-success">{{ present_students }}</h3>
-            </div>
-        </div>
-        <div class="col-md-4 mt-2">
-            <div class="summary-card">
-                <h5>Absent Students</h5>
-                <h3 class="text-danger">{{ absent_students }}</h3>
+
+        <!-- Absent Students -->
+        <div class="col-lg-4 col-md-4">
+            <div class="stat-widget">
+                <div class="stat-icon icon-red">
+                    <i data-feather="user-x"></i>
+                </div>
+                <div>
+                    <h2 style="margin: 0 0 5px 0; font-size: 32px; font-weight: 800; color: #dc2626;">{{ absent_students }}</h2>
+                    <p style="margin: 0; color: #64748b; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Absent Students</p>
+                </div>
             </div>
         </div>
     </div>
 
-    <div class="card p-4">
-        <div class="filter-container">
-            <h4>Attendance Log</h4>
-            <div class="date-filter">
-                <label for="filterDate">Filter by Date:</label>
-                <input type="date" id="filterDate">
-            </div>
-        </div>
-
-        <table id="attendanceTable" class="table table-bordered table-striped">
-            <thead class="table-light">
-                <tr>
-                    <th>#</th>
-                    <th>Student ID</th>                    
-                    <th>Student Name</th>
-                    <th>Status</th>
-                    <th>Remarks</th>
-                    <th>Date</th>
-                    <!-- <th>Actions</th> -->
-                </tr>
-            </thead>
-            <tbody>
-                {% for record in attendance_data %}
-                <tr>
-                    <td>{{ forloop.counter }}</td>
-                    <td>{{ record.enrollment_id.student.student_id }}</td> <!-- Student ID -->                    
-                    <td>{{ record.enrollment_id.student.name }}</td> <!-- Student's Name -->
-                    <!-- <td>{{ record.enrollment_id.sem_course.course.name }}</td> -->
-                    <td>
-                        {% if record.attendance_status == "1" %}
-                            <span class="badge bg-success">Present</span>
-                        {% else %}
-                            <span class="badge bg-danger">Absent</span>
-                        {% endif %}
-                    </td>
-                    <td>{{ record.remarks }}</td> <!-- Remarks -->
-                    <td>{{ record.attendance_id.attendance_date|date:"Y-m-d" }}</td> <!-- Attendance Date -->
-                    <!-- <td>
-                        <div class="table-actions">
-                            <a href="{% url 'edit_attendance' record.stud_attendance_id %}" class="text-warning" title="Edit">
-                                <i class="bi bi-pencil-square"></i>
-                            </a>
-                            <a href="{% url 'view_attendance' record.stud_attendance_id %}" class="text-info" title="View">
-                                <i class="bi bi-eye-fill"></i>
-                            </a>
-                            <a href="{% url 'delete_attendance' record.stud_attendance_id %}" class="text-danger" title="Delete">
-                                <i class="bi bi-trash-fill"></i>
-                            </a>
+    <!-- Attendance Log Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="table-card">
+                <div class="filter-container">
+                    <h4>
+                        <div style="background: #f3e8ff; color: #9333ea; padding: 10px; border-radius: 12px; display: inline-flex;">
+                            <i data-feather="list" style="width: 20px; height: 20px;"></i>
                         </div>
-                    </td> -->
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+                        Detailed Records
+                    </h4>
+                    
+                    <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                        <!-- Course Selector -->
+                        <div class="date-filter">
+                            <label for="courseSelect"><i data-feather="book" style="width: 14px; margin-right: 5px;"></i> Select Course:</label>
+                            <select id="courseSelect" style="border: none; background: transparent; font-weight: 700; color: #0f172a; outline: none; cursor: pointer;">
+                                <option value="">-- Choose Course --</option>
+                                {% for course_assign in assigned_courses %}
+                                    <option value="{{ course_assign.sem_course.id }}" {% if selected_course == course_assign.sem_course.id %}selected{% endif %}>
+                                        {{ course_assign.sem_course.course.name }}
+                                    </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Date Filter (Local) -->
+                        <div class="date-filter">
+                            <label for="filterDate"><i data-feather="calendar" style="width: 14px; margin-right: 5px;"></i> Filter by Date:</label>
+                            <input type="date" id="filterDate" value="{{ selected_date|default:'' }}">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table id="attendanceTable" class="table table-hover w-100">
+                        <thead>
+                            <tr>
+                                <th style="width: 5%;">#</th>
+                                <th style="width: 15%;">Student ID</th>                    
+                                <th style="width: 25%;">Student Name</th>
+                                <th style="width: 15%;">Status</th>
+                                <th style="width: 25%;">Remarks</th>
+                                <th style="width: 15%;">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in attendance_data %}
+                            <tr>
+                                <td><span style="background: #f1f5f9; padding: 6px 10px; border-radius: 8px; font-weight: 700; color: #64748b;">{{ forloop.counter }}</span></td>
+                                <td><span style="font-weight: 700; color: #3b82f6;">{{ record.enrollment_id.student.student_id }}</span></td>                    
+                                <td><span style="font-weight: 600; color: #334155;">{{ record.enrollment_id.student.name }}</span></td>
+                                <td>
+                                    {% if record.attendance_status == "1" %}
+                                        <span class="badge-present"><i data-feather="check" style="width: 14px;"></i> Present</span>
+                                    {% else %}
+                                        <span class="badge-absent"><i data-feather="x" style="width: 14px;"></i> Absent</span>
+                                    {% endif %}
+                                </td>
+                                <td><span style="color: #64748b; font-style: italic;">{{ record.remarks|default:"-" }}</span></td>
+                                <td>
+                                    <div style="display: flex; align-items: center; color: #475569; font-weight: 600;">
+                                        <i data-feather="clock" style="width: 14px; margin-right: 6px; color: #94a3b8;"></i> 
+                                        {{ record.attendance_id.attendance_date|date:"Y-m-d" }}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
     </div>
-</div>
+</section>
 {% endblock %}
 
 {% block js %}
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+<!-- DataTables JS -->
 <script src="https://cdn.datatables.net/1.13.1/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.1/js/dataTables.bootstrap4.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+
 <script>
     $(document).ready(function () {
+        // Initialize Feather Icons
+        feather.replace();
+
+        // Initialize DataTable
         const table = $('#attendanceTable').DataTable({
             "pageLength": 10,
             "lengthMenu": [10, 25, 50, 100],
+            "language": {
+                "search": "Quick Search:",
+                "lengthMenu": "Show _MENU_ records"
+            },
+            "drawCallback": function(settings) {
+                // Re-initialize feather icons on every redraw (pagination/search)
+                feather.replace();
+            }
         });
 
-        // Filter by Date
+        // Course Selector Logic
+        $('#courseSelect').on('change', function() {
+            const courseId = $(this).val();
+            const url = new URL(window.location.href);
+            if (courseId) {
+                url.searchParams.set('sem_course_id', courseId);
+            } else {
+                url.searchParams.delete('sem_course_id');
+            }
+            // Clear date when changing course to avoid confusing results
+            url.searchParams.delete('date');
+            window.location.href = url.toString();
+        });
+
+        // Filter by Date Logic
         $('#filterDate').on('change', function () {
             const selectedDate = $(this).val();
+            
+            // If we are on the standalone Attendances page, we might want to reload to fetch data from server
+            // if it wasn't already loaded. But for now, let's keep DataTables filtering.
             table.column(5).search(selectedDate).draw();
+            
+            // Also update URL for bookmarking
+            const url = new URL(window.location.href);
+            if (selectedDate) {
+                url.searchParams.set('date', selectedDate);
+            } else {
+                url.searchParams.delete('date');
+            }
+            window.history.replaceState({}, '', url);
         });
+
+        // If date was in URL on load, apply filter
+        const initialDate = $('#filterDate').val();
+        if (initialDate) {
+            table.column(5).search(initialDate).draw();
+        }
     });
 </script>
 {% endblock %}

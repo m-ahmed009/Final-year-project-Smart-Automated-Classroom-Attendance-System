@@ -6,306 +6,373 @@
 
 {% block css %}
 <style>
-    .toast {
-        color: #000;
-        background-color: #fff;
+    .toast { color: #000; background-color: #fff; }
+    .toast-title, .toast-message, .toast-close-button { color: #000; }
+    
+    /* Modern Premium UI Styles */
+    .dashboard-container {
+        padding: 20px;
+        font-family: 'Inter', -apple-system, sans-serif;
     }
-    .toast-title,
-    .toast-message,
-    .toast-close-button {
-        color: #000;
+    .welcome-banner {
+        background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+        color: white;
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 20px 40px rgba(37, 99, 235, 0.25);
+        margin-bottom: 35px;
+        position: relative;
+        overflow: hidden;
     }
+    .welcome-banner::after {
+        content: '';
+        position: absolute;
+        bottom: -50%;
+        right: -10%;
+        width: 350px;
+        height: 350px;
+        background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 70%);
+        border-radius: 50%;
+    }
+    .welcome-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 30px;
+    }
+    .welcome-avatar {
+        width: 85px;
+        height: 85px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        border: 2px solid rgba(255,255,255,0.4);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        animation: float 6s ease-in-out infinite;
+    }
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-8px); }
+        100% { transform: translateY(0px); }
+    }
+    .stat-widget {
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        border: 1px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        gap: 25px;
+        height: 100%;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .stat-widget:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        border-color: #e2e8f0;
+    }
+    .stat-icon {
+        width: 65px;
+        height: 65px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .icon-blue { background: #eff6ff; color: #3b82f6; }
+    .icon-green { background: #dcfce7; color: #22c55e; }
+    
+    .section-title {
+        font-size: 22px;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
     .course-card {
-        transition: transform 0.2s;
+        background: #ffffff;
+        border-radius: 24px;
+        border: 1px solid #f1f5f9;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.03);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
         height: 100%;
         display: flex;
         flex-direction: column;
-        justify-content: space-between;
-    }
-    .course-link .card {
-        height: 100%;
-    }
-    .course-body {
-        flex-grow: 1;
+        overflow: hidden;
     }
     .course-card:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-        color: inherit !important;
+        transform: translateY(-10px);
+        box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+        border-color: #cbd5e1;
     }
-    .course-link {
-        text-decoration: none;
-        color: inherit !important;
+    .course-header {
+        background: #f8fafc;
+        padding: 25px;
+        border-bottom: 1px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        gap: 18px;
     }
-    a.course-link:hover, 
-    a.course-link:focus {
-        color: inherit !important;
-        text-decoration: none !important;
+    .course-icon {
+        width: 50px;
+        height: 50px;
+        background: #e0e7ff;
+        color: #4f46e5;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
-    .progress-bar {
-        transition: width 0.6s ease;
+    .course-body {
+        padding: 30px;
+        flex-grow: 1;
     }
-    .attendance-stats {
-        font-size: 0.9rem;
+    .info-row {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        color: #64748b;
+        margin-bottom: 18px;
+        font-size: 15px;
     }
-    .avatar-content i {
-        font-size: 1.5rem;
+    .info-row i, .info-row svg {
+        color: #94a3b8;
+        width: 20px;
+        height: 20px;
     }
+    .info-row b {
+        color: #334155;
+        font-weight: 600;
+    }
+    .action-footer {
+        padding: 25px;
+        background: #ffffff;
+        border-top: 1px solid #f1f5f9;
+    }
+    .btn-view {
+        background: #eff6ff;
+        color: #3b82f6;
+        border: none;
+        border-radius: 14px;
+        padding: 14px;
+        font-weight: 700;
+        font-size: 15px;
+        width: 100%;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    .btn-view:hover {
+        background: #3b82f6;
+        color: white;
+        transform: scale(1.02);
+    }
+    .modal-content {
+        border-radius: 24px;
+        border: none;
+        box-shadow: 0 25px 60px rgba(0,0,0,0.15);
+    }
+    .modal-header {
+        background: #f8fafc;
+        border-bottom: 1px solid #f1f5f9;
+        border-radius: 24px 24px 0 0;
+        padding: 25px 30px;
+    }
+    /* Ensure feather icons inside specific elements size correctly */
+    .welcome-avatar svg { width: 40px; height: 40px; }
+    .stat-icon svg { width: 32px; height: 32px; }
+    .course-icon svg { width: 24px; height: 24px; }
 </style>
 {% endblock %}
 
 {% block content %}
-<section id="dashboard-analytics">
+<section id="dashboard-analytics" class="dashboard-container">
     <div class="row">
         <div class="container">
+            <!-- Welcome Banner -->
             <div class="row">
-                <!-- Welcome Card -->
                 <div class="col-12">
-                    <div class="d-sm-flex align-items-center justify-content-between mb-4">
-                        <h1 class="h2 mb-0 text-gray-800">Dashboard</h1>
-                    </div>
-                    <div class="card">
-                        <div class="card-header d-flex align-items-center pb-0">
-                            <!-- Larger avatar on left with margin -->
-                            <div class="me-4">  <!-- Right margin -->
-                                <div class="avatar bg-rgba-primary p-50" style="width: 60px; height: 60px;">  <!-- Increased size -->
-                                    <div class="avatar-content">
-                                        <i data-feather="user" class="text-primary font-medium-5" style="width: 30px; height: 30px;"></i>
-                                    </div>
-                                </div>
+                    <div class="welcome-banner">
+                        <div class="welcome-content">
+                            <div class="welcome-avatar">
+                                <i data-feather="user"></i>
                             </div>
-                            
-                            <!-- Welcome text content aligned properly -->
-                            <div class="flex-grow-1">
-                                <h2 class="text-bold-700 mb-1">Welcome, {{ full_name }}</h2>
-                                <p class="mb-1">Student ID: {{ student.student_id }}</p>
-                                <p class="mb-0">Department: {{ department_name }}</p>
+                            <div>
+                                <h1 style="color: white; font-size: 32px; font-weight: 800; margin: 0 0 10px 0; letter-spacing: -0.5px;">Welcome back, {{ full_name }}!</h1>
+                                <div style="display: flex; gap: 25px; font-size: 16px; opacity: 0.95; flex-wrap: wrap;">
+                                    <span style="display: flex; align-items: center; gap: 8px;"><i data-feather="hash" style="width:18px;height:18px;"></i> Student ID: {{ student.student_id }}</span>
+                                    <span style="display: flex; align-items: center; gap: 8px;"><i data-feather="briefcase" style="width:18px;height:18px;"></i> {{ department_name }}</span>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <!-- Card 1: Enrolled Courses -->
-                <div class="col-lg-4 col-md-6 col-12">
-                    <div class="card h-100">
-                        <div class="card-header d-flex flex-column align-items-start pb-0">
-                            <div class="avatar bg-rgba-info p-50 m-0">
-                                <div class="avatar-content">
-                                    <i data-feather="book" class="text-info font-medium-5"></i>
-                                </div>
-                            </div>
-                            <h2 class="text-bold-700 mt-1 mb-25">{{ total_courses }}</h2>
-                            <p class="mb-0">Enrolled Courses</p>
+            <!-- Stats Row -->
+            <div class="row mb-5">
+                <!-- Enrolled Courses -->
+                <div class="col-lg-6 col-md-6 mb-4 mb-md-0">
+                    <div class="stat-widget">
+                        <div class="stat-icon icon-blue">
+                            <i data-feather="book"></i>
                         </div>
-                        <div class="card-content">
-                            <div id="chart1"></div>
+                        <div>
+                            <h2 style="margin: 0 0 5px 0; font-size: 32px; font-weight: 800; color: #1e293b;">{{ total_courses }}</h2>
+                            <p style="margin: 0; color: #64748b; font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Enrolled Courses</p>
                         </div>
                     </div>
                 </div>
 
-                <!-- Card 2: Program Information -->
-                <div class="col-lg-4 col-md-6 col-12">
-                    <div class="card h-100">
-                        <div class="card-header d-flex flex-column align-items-start pb-0">
-                            <div class="avatar bg-rgba-success p-50 m-0">
-                                <div class="avatar-content">
-                                    <i data-feather="award" class="text-success font-medium-5"></i>
-                                </div>
-                            </div>
-                            <h2 class="text-bold-700 mt-1 mb-25">{{ program_name }}</h2>
-                            <!-- Added extra content to demonstrate equal height -->
-                            <p class="mb-0">Enrolled Program</p>
+                <!-- Enrolled Program -->
+                <div class="col-lg-6 col-md-6">
+                    <div class="stat-widget">
+                        <div class="stat-icon icon-green">
+                            <i data-feather="award"></i>
+                        </div>
+                        <div>
+                            <h2 style="margin: 0 0 5px 0; font-size: 24px; font-weight: 800; color: #1e293b; line-height: 1.3;">{{ program_name }}</h2>
+                            <p style="margin: 0; color: #64748b; font-weight: 700; font-size: 14px; text-transform: uppercase; letter-spacing: 1px;">Degree Program</p>
                         </div>
                     </div>
                 </div>
+            </div>
 
+            <!-- Courses Section -->
+            <div class="row mt-2">
+                <div class="col-12">
+                    <h3 class="section-title">
+                        <i data-feather="layers" style="color: #3b82f6; width: 28px; height: 28px;"></i> My Classes & Attendance
+                    </h3>
+                </div>
                 
-                <!-- Courses Section -->
-                <div class="col-12 mt-4">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4 class="card-title">
-                                <i data-feather="book-open"></i> Classes and Attendance
-                            </h4>
+                {% for item in enrolled_courses %}
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="course-card">
+                        <div class="course-header">
+                            <div class="course-icon">
+                                <i data-feather="monitor"></i>
+                            </div>
+                            <h4 style="margin: 0; font-size: 18px; font-weight: 800; color: #1e293b; line-height: 1.3;">{{ item.course.name|upper }}</h4>
                         </div>
-                        <div class="card-content">
-                            <div class="card-body">
-                                <div class="row">
-                                    {% for item in enrolled_courses %}
-                                    <div class="col-md-6 col-lg-4 mb-3">
-                                        <a href="{% url 'student_course_detail' item.course.id %}" class="course-link">
-                                            <div class="card course-card border shadow bg-white rounded">
-                                                <div class="card-header bg-primary text-white">
-                                                    <h5 class="card-title text-white">
-                                                        <i data-clfeather="bookmark"></i> {{ item.course.name|upper }}
-                                                    </h5>
-                                                </div>
-                                                <div class="card-body">
-                                                    <p>
-                                                        <i data-feather="calendar"></i> <b>Schedule:</b> {{ item.schedule|upper }}
-                                                    </p>
-                                                    <p>
-                                                        <i data-feather="user"></i> <b>Faculty:</b> {{ item.faculty_name }}
-                                                    </p>
-                                                    <p>
-                                                        <i data-feather="layers"></i> <b>Section:</b> {{ item.section }}
-                                                    </p>
-                                                    
-                                                    {% comment %} <div class="mt-3">
-                                                        <p class="mb-1">
-                                                            <i data-feather="check-circle"></i> 
-                                                            <b>Attendance:</b> {{ item.attended_classes }} / {{ item.total_classes }}
-                                                        </p>
-                                                    </div> {% endcomment %}
-                                                </div>
-                                                <div class="card-footer bg-transparent">
-                                                    <button class="btn btn-primary btn-block" data-toggle="modal" data-target="#courseModal{{ item.course.id }}">
-                                                        <i data-feather="eye"></i> View Attendance
-                                                    </button>
-                                                </div>
-                                            </div>
-                                        </a>
-                                    </div>
+                        <div class="course-body">
+                            <div class="info-row">
+                                <i data-feather="calendar"></i>
+                                <span><b>Schedule:</b> {{ item.schedule|upper }}</span>
+                            </div>
+                            <div class="info-row">
+                                <i data-feather="users"></i>
+                                <span><b>Faculty:</b> {{ item.faculty_name }}</span>
+                            </div>
+                            <div class="info-row" style="margin-bottom: 0;">
+                                <i data-feather="grid"></i>
+                                <span><b>Section:</b> {{ item.section }}</span>
+                            </div>
+                        </div>
+                        <div class="action-footer">
+                            <button class="btn-view" data-toggle="modal" data-target="#courseModal{{ item.course.id }}">
+                                <i data-feather="pie-chart" style="width: 20px; height: 20px;"></i> View Attendance
+                            </button>
+                        </div>
+                    </div>
 
-                                    <!-- Modal -->
-                                    <div class="modal fade" id="courseModal{{ item.course.id }}" tabindex="-1" role="dialog" aria-labelledby="courseModalLabel{{ item.course.id }}" aria-hidden="true">
-                                        <div class="modal-dialog" role="document">
-                                            <div class="modal-content">
-                                                <div class="modal-header">
-                                                    <h5 class="modal-title" id="courseModalLabel{{ item.course.id }}">Attendance for {{ item.course.name }}</h5>
-                                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                                                        <span aria-hidden="true">&times;</span>
-                                                    </button>
-                                                </div>
-                                                <div class="modal-body">
-                                                    <div class="attendance-summary mb-3">
-                                                        <h6>Attendance Summary</h6>
-                                                        <div class="d-flex justify-content-between">
-                                                            <span>Total Classes:</span>
-                                                            <strong>{{ item.total_classes }}</strong>
-                                                        </div>
-                                                        <div class="d-flex justify-content-between">
-                                                            <span>Classes Attended:</span>
-                                                            <strong>{{ item.attended_classes }}</strong>
-                                                        </div>
-                                                        <div class="d-flex justify-content-between">
-                                                            <span>Attendance Percentage:</span>
-                                                            <strong>{{ item.attendance_percentage|floatformat:1 }}%</strong>
-                                                        </div>
-                                                        <div class="progress mt-2">
-                                                            <div class="progress-bar bg-success" role="progressbar" 
-                                                                style="width: {{ item.attendance_percentage }}%" 
-                                                                aria-valuenow="{{ item.attendance_percentage }}" 
-                                                                aria-valuemin="0" 
-                                                                aria-valuemax="100">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <hr>
-                                                    <h6>Recent Attendance Records</h6>
-                                                    {% if recent_attendance %}
-                                                    <div class="table-responsive">
-                                                        <table class="table table-sm">
-                                                            <thead>
-                                                                <tr>
-                                                                    <th>Date</th>
-                                                                    <th>Status</th>
-                                                                    <th>Course</th>
-                                                                </tr>
-                                                            </thead>
-                                                            <tbody>
-                                                                {% for record in recent_attendance %}
-                                                                <tr>
-                                                                    <td>{{ record.attendance_date|date:"d M Y" }}</td>
-                                                                    <td>
-                                                                        {% if record.attendance_status == '1' %}
-                                                                        <span class="badge badge-success">Present</span>
-                                                                        {% else %}
-                                                                        <span class="badge badge-danger">Absent</span>
-                                                                        {% endif %}
-                                                                    </td>
-                                                                    <td>{{ record.enrollment_id.sem_course.course.name }}</td>
-                                                                </tr>
-                                                                {% endfor %}
-                                                            </tbody>
-                                                        </table>
-                                                    </div>
-                                                    {% else %}
-                                                    <p>No attendance records available.</p>
-                                                    {% endif %}
-                                                </div>
-                                                <div class="modal-footer">
-                                                    <a href="{% url 'student_course_detail' item.course.id %}" class="btn btn-primary">
-                                                        <i data-feather="list"></i> View All Records
-                                                    </a>
-                                                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <!-- Modal -->
+                    <div class="modal fade" id="courseModal{{ item.course.id }}" tabindex="-1" role="dialog" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered" role="document">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title" style="font-weight: 800; color: #1e293b; display: flex; align-items: center; gap: 10px;">
+                                        <i data-feather="trending-up" style="color: #3b82f6;"></i> Attendance: {{ item.course.name }}
+                                    </h5>
+                                    <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="border: none; background: transparent; font-size: 28px; color: #64748b; cursor: pointer;">
+                                        <span aria-hidden="true">&times;</span>
+                                    </button>
+                                </div>
+                                <div class="modal-body" style="padding: 30px;">
+                                    <div class="attendance-summary mb-4">
+                                        <div style="background: #f8fafc; padding: 25px; border-radius: 20px; border: 1px solid #e2e8f0;">
+                                            <div class="d-flex justify-content-between mb-3">
+                                                <span style="color: #64748b; font-weight: 600; font-size: 15px;">Total Classes:</span>
+                                                <strong style="color: #1e293b; font-size: 16px;">{{ item.total_classes }}</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between mb-3">
+                                                <span style="color: #64748b; font-weight: 600; font-size: 15px;">Classes Attended:</span>
+                                                <strong style="color: #22c55e; font-size: 16px;">{{ item.attended_classes }}</strong>
+                                            </div>
+                                            <div class="d-flex justify-content-between">
+                                                <span style="color: #64748b; font-weight: 600; font-size: 15px;">Attendance Yield:</span>
+                                                <strong style="color: #3b82f6; font-size: 18px; font-weight: 800;">{{ item.attendance_percentage|floatformat:1 }}%</strong>
+                                            </div>
+                                            
+                                            <div class="progress mt-4" style="height: 12px; border-radius: 12px; background: #e2e8f0; overflow: hidden;">
+                                                <div class="progress-bar" role="progressbar" 
+                                                    style="width: {{ item.attendance_percentage }}%; background: linear-gradient(90deg, #3b82f6, #22c55e); border-radius: 12px;" 
+                                                    aria-valuenow="{{ item.attendance_percentage }}" 
+                                                    aria-valuemin="0" 
+                                                    aria-valuemax="100">
                                                 </div>
                                             </div>
                                         </div>
                                     </div>
-                                    {% empty %}
-                                    <div class="col-12">
-                                        <div class="alert alert-info">
-                                            <i data-feather="info"></i> You are not enrolled in any courses yet.
-                                        </div>
+                                    
+                                    <h6 style="font-weight: 800; color: #1e293b; margin-bottom: 20px; font-size: 18px;">Recent Records</h6>
+                                    {% if recent_attendance %}
+                                    <div class="table-responsive" style="border-radius: 16px; overflow: hidden; border: 1px solid #e2e8f0;">
+                                        <table class="table table-sm mb-0" style="background: white; width: 100%;">
+                                            <thead style="background: #f8fafc;">
+                                                <tr>
+                                                    <th style="font-weight: 700; color: #64748b; padding: 15px 20px; border-bottom: 1px solid #e2e8f0;">Date</th>
+                                                    <th style="font-weight: 700; color: #64748b; padding: 15px 20px; border-bottom: 1px solid #e2e8f0;">Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for record in recent_attendance %}
+                                                <tr>
+                                                    <td style="padding: 15px 20px; border-bottom: 1px solid #f1f5f9; font-weight: 600; color: #475569;">{{ record.attendance_date|date:"d M Y" }}</td>
+                                                    <td style="padding: 15px 20px; border-bottom: 1px solid #f1f5f9;">
+                                                        {% if record.attendance_status == '1' %}
+                                                        <span style="background: #dcfce7; color: #16a34a; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 700;">Present</span>
+                                                        {% else %}
+                                                        <span style="background: #fee2e2; color: #dc2626; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 700;">Absent</span>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
                                     </div>
-                                    {% endfor %}
+                                    {% else %}
+                                    <p style="color: #64748b; text-align: center; padding: 30px; background: #f8fafc; border-radius: 16px; font-weight: 600; font-size: 15px;">No attendance records found yet.</p>
+                                    {% endif %}
+                                </div>
+                                <div class="modal-footer" style="border-top: 1px solid #f1f5f9; padding: 25px 30px;">
+                                    <a href="{% url 'student_course_detail' item.course.id %}" class="btn-view" style="width: auto; padding: 12px 24px; font-size: 14px;">
+                                        <i data-feather="list" style="width: 18px; height: 18px;"></i> Detailed View
+                                    </a>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-
-                <!-- Recent Attendance Section
+                {% empty %}
                 <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4 class="card-title">
-                                <i data-feather="clock"></i> Recent Attendance
-                            </h4>
-                        </div>
-                        <div class="card-body">
-                            {% if recent_attendance %}
-                            <div class="table-responsive">
-                                <table class="table table-hover">
-                                    <thead>
-                                        <tr>
-                                            <th>Date</th>
-                                            <th>Course</th>
-                                            <th>Status</th>
-                                            <th>Faculty</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% for record in recent_attendance %}
-                                        <tr>
-                                            <td>{{ record.attendance_date|date:"d M Y" }}</td>
-                                            <td>{{ record.enrollment_id.sem_course.course.name }}</td>
-                                            <td>
-                                                {% if record.attendance_status == '1' %}
-                                                <span class="badge badge-success">Present</span>
-                                                {% else %}
-                                                <span class="badge badge-danger">Absent</span>
-                                                {% endif %}
-                                            </td>
-                                            <td>
-                                                {% with record.enrollment_id.sem_course.courseassign_set.first as faculty %}
-                                                    {{ faculty.faculty.faculty.name|default:"Not assigned" }}
-                                                {% endwith %}
-                                            </td>
-                                        </tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
-                            {% else %}
-                            <div class="alert alert-info">
-                                <i data-feather="info"></i> No recent attendance records found.
-                            </div>
-                            {% endif %}
-                        </div>
+                    <div style="background: #eff6ff; border: 2px dashed #93c5fd; padding: 50px; text-align: center; border-radius: 24px; color: #3b82f6; font-weight: 700; transition: all 0.3s ease;">
+                        <i data-feather="info" style="width: 40px; height: 40px; margin-bottom: 20px;"></i>
+                        <p style="margin: 0; font-size: 18px;">You are not enrolled in any courses yet.</p>
                     </div>
-                </div> -->
+                </div>
+                {% endfor %}
             </div>
         </div>
     </div>

@@ -486,10 +486,20 @@ from tensorflow.keras.models import Model
 from tensorflow.keras.layers import Dense, Flatten, Dropout, BatchNormalization
 from tensorflow.keras.optimizers import Adamax
 from tensorflow.keras.callbacks import EarlyStopping
+import json 
+import traceback
 import tensorflow as tf
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
-import json 
+
+# Global YOLO model instance for performance
+YOLO_MODEL = None
+
+def get_yolo_model():
+    global YOLO_MODEL
+    if YOLO_MODEL is None:
+        YOLO_MODEL = YOLO(r"F:\SACAS\model\yolov8n-face.pt")
+    return YOLO_MODEL
 
 # Function to create directory if it does not exist
 def create_dir(path):
@@ -503,11 +513,11 @@ def crop_face(image_path):
         print(f"Error: Could not load image {image_path}")
         return None
 
-    # Load YOLOv8 face detection model
-    yolo_model = YOLO(r"D:\MSSQL+SACAS\SACAS\model\yolov8n-face.pt")
+    # Use global YOLO model
+    yolo_model = get_yolo_model()
 
     # Perform detection
-    results = yolo_model(img)
+    results = yolo_model(img, verbose=False)
     detections = results[0].boxes.xyxy.cpu().numpy()
 
     if len(detections) > 0:
@@ -515,8 +525,7 @@ def crop_face(image_path):
             x1, y1, x2, y2 = [max(0, int(coord)) for coord in box[:4]]
             face_img = img[y1:y2, x1:x2]
             if face_img.size == 0:
-                print(f"Warning: Face cropping failed for {image_path}")
-                return None
+                continue
             
             # Resize to 224x224
             resized_face = cv2.resize(face_img, (224, 224))
@@ -534,7 +543,7 @@ def crop_face_from_array(img_array):
         return None
 
     # Load YOLOv8 face detection model
-    yolo_model = YOLO(r"D:\MSSQL+SACAS\SACAS\model\yolov8n-face.pt")
+    yolo_model = YOLO(r"F:\SACAS\model\yolov8n-face.pt")
 
     # Perform detection
     results = yolo_model(img_array)
@@ -652,8 +661,8 @@ def process_dataset(course_name_with_schedule, request):
     # Log the incoming request details
     print(f"Processing dataset for: {course_name_with_schedule}")
 
-    base_path = r"D:\MSSQL+SACAS\SACAS\model\enrollments"
-    output_path = r"D:\MSSQL+SACAS\SACAS\model\splitfaces"
+    base_path = r"F:\SACAS\model\enrollments"
+    output_path = r"F:\SACAS\model\splitfaces"
     course_output_path = os.path.join(output_path, course_name_with_schedule)  # Dynamic formatting
 
     # Define train, validation, and test paths
@@ -686,8 +695,9 @@ def process_dataset(course_name_with_schedule, request):
                 for folder in [train_path, val_path, test_path]:
                     create_dir(os.path.join(folder, student_name))
 
-                images = sorted(os.listdir(student_folder))  # Sorted to maintain consistency
-                random.shuffle(images)
+                images = sorted(os.listdir(student_folder))
+                # Professional Touch: Fixed seed ensures consistent splits for old students
+                random.Random(42).shuffle(images)
 
                 # Ensure we have at least 15 images to split correctly
                 if len(images) < 15:
@@ -708,17 +718,25 @@ def process_dataset(course_name_with_schedule, request):
                 for split, split_images in splits.items():
                     for img_name in split_images:
                         img_path = os.path.join(student_folder, img_name)
+                        
+                        save_dir = os.path.join(
+                            {"train": train_path, "val": val_path, "test": test_path}[split],
+                            student_name
+                        )
+                        save_path = os.path.join(save_dir, img_name)
+                        
+                        # Optimization: Skip if already cropped
+                        if os.path.exists(save_path):
+                            # print(f"Skipping existing cropped face: {save_path}")
+                            continue
+
                         cropped_face = crop_face(img_path)
                         if cropped_face is not None:
-                            save_path = os.path.join(
-                                {"train": train_path, "val": val_path, "test": test_path}[split],
-                                student_name,
-                                img_name
-                            )
                             cv2.imwrite(save_path, cropped_face)
                             print(f"Saved cropped face to: {save_path}")
         return train_path, val_path, test_path
     except Exception as e:
+        print(f"Error processing dataset: {traceback.format_exc()}")
         raise RuntimeError(f"Error processing dataset: {str(e)}")
 
 
@@ -726,20 +744,21 @@ def process_dataset(course_name_with_schedule, request):
 
 # Augmentation setup
 def load_datasets_with_augmentation(train_path, val_path, test_path, target_size=(224, 224), batch_size=32):
+    # Determine class mode based on number of directories
+    num_classes = len([d for d in os.listdir(train_path) if os.path.isdir(os.path.join(train_path, d))])
+    class_mode = 'categorical' if num_classes > 1 else 'binary'
+    
     train_datagen = ImageDataGenerator(
-
         rescale=1.0/255.0,
-        rotation_range=20,
+        rotation_range=30,
         width_shift_range=0.2,
         height_shift_range=0.2,
         shear_range=0.2,
-        zoom_range=0.2,
+        zoom_range=0.3,
+        brightness_range=[0.8, 1.2], # Robustness to lighting
         horizontal_flip=True,
         fill_mode="nearest"
-
     )
-
-    
 
     val_test_datagen = ImageDataGenerator(rescale=1.0/255.0)
 
@@ -747,56 +766,82 @@ def load_datasets_with_augmentation(train_path, val_path, test_path, target_size
         train_path,
         target_size=target_size,
         batch_size=batch_size,
-        class_mode='categorical'
+        class_mode=class_mode
     )
 
     val_generator = val_test_datagen.flow_from_directory(
-
-        
         val_path,
         target_size=target_size,
         batch_size=batch_size,
-        class_mode='categorical'
+        class_mode=class_mode
     )
 
     test_generator = val_test_datagen.flow_from_directory(
         test_path,
         target_size=target_size,
         batch_size=batch_size,
-        class_mode='categorical',
-        shuffle=False  # Ensure deterministic results for evaluation
+        class_mode=class_mode,
+        shuffle=False
     )
 
     return train_generator, val_generator, test_generator
 
 
-def create_model(num_classes):
+from tensorflow.keras.layers import Dense, GlobalAveragePooling2D, Dropout, BatchNormalization
+
+def create_model(num_classes, old_model=None):
     """
-    Create a ResNet152V2-based model for multi-class classification.
+    Create a ResNet50V2-based model for classification.
+    ResNet50V2 is more efficient and faster than ResNet152V2 for this task.
+    Supports weight transfer from an old model if available.
     """
-    base_model = tf.keras.applications.ResNet152V2(
+    base_model = tf.keras.applications.ResNet50V2(
         weights='imagenet',
         include_top=False,
         input_shape=(224, 224, 3)
     )
     
-    for layer in base_model.layers:  # Last 50 layers unfrozen
+    # Initial Training: Freeze all layers
+    for layer in base_model.layers:
         layer.trainable = False
+        
+    # Professional Fine-tuning: Unfreeze the last 20 layers to adapt to specific faces
+    for layer in base_model.layers[-20:]:
+        layer.trainable = True
 
-    x = Flatten()(base_model.output)
-    x = Dense(1024, activation='relu')(x)
+    # Using GlobalAveragePooling2D instead of Flatten to drastically reduce 
+    # memory usage and prevent ArrayMemoryError.
+    x = GlobalAveragePooling2D()(base_model.output)
+    x = Dense(512, activation='relu')(x) # Reduced units for efficiency
     x = BatchNormalization()(x)
-    x = Dropout(0.5)(x)  # Increase dropout to 50%
-    output = Dense(num_classes, activation='softmax')(x)
+    x = Dropout(0.5)(x)
+    
+    # Use sigmoid for single-class (binary) and softmax for multi-class
+    if num_classes > 1:
+        output = Dense(num_classes, activation='softmax')(x)
+    else:
+        output = Dense(1, activation='sigmoid')(x)
+        
     model = Model(inputs=base_model.input, outputs=output)
+
+    # Transfer weights if old model exists
+    if old_model:
+        print("Transferring weights from previous model...")
+        for i, layer in enumerate(model.layers):
+            if i < len(old_model.layers) - 1: # All except last layer
+                try:
+                    if layer.name == old_model.layers[i].name and \
+                       layer.get_config() == old_model.layers[i].get_config():
+                        layer.set_weights(old_model.layers[i].get_weights())
+                except Exception as e:
+                    print(f"Skipping weight transfer for layer {i}: {e}")
+            
     return model
 
 
 @csrf_exempt
 def initiate_training(request):
-
     if request.method == 'POST':
-
         try:
             print("Raw request body:", request.body)  # Debug what's being received
             course_name, schedule = get_course_details_from_post(request)
@@ -817,15 +862,32 @@ def initiate_training(request):
                 train_path, val_path, test_path
             )
 
-            # Update number of classes
+            # Define number of classes
             num_classes = train_generator.num_classes
             print(f"Number of classes: {num_classes}")
 
-            # Create the model
-            model = create_model(num_classes)
+            # Path for saving the model
+            base_model_dir = r"F:\SACAS\model\savedModels"
+            model_save_path = os.path.join(base_model_dir, f"{course_name}-{schedule}.keras")
+
+            # Check if old model exists for incremental learning
+            old_model = None
+            if os.path.exists(model_save_path):
+                try:
+                    old_model = tf.keras.models.load_model(model_save_path)
+                    print("Existing model loaded for weight transfer.")
+                except Exception as e:
+                    print(f"Could not load existing model: {e}")
+
+            # Create the model with transferred weights
+            model = create_model(num_classes, old_model=old_model)
+            
+            # Use appropriate loss for single-class vs multi-class
+            loss_func = 'categorical_crossentropy' if num_classes > 1 else 'binary_crossentropy'
+            
             model.compile(
                 optimizer=Adamax(learning_rate=0.0001),
-                loss='categorical_crossentropy',
+                loss=loss_func,
                 metrics=['accuracy']
             )
 
@@ -843,18 +905,21 @@ def initiate_training(request):
                 callbacks=[early_stopping]
             )
 
-            # Extract accuracy metrics
-            training_accuracy = max(history.history['accuracy']) * 100
-            validation_accuracy = max(history.history['val_accuracy']) * 100
+            # Extract accuracy metrics safely
+            training_accuracy = history.history.get('accuracy', [0])[-1] * 100
+            validation_accuracy = history.history.get('val_accuracy', [0])[-1] * 100
 
             # Evaluate the model
-            test_loss, test_acc = model.evaluate(test_generator)
+            test_results = model.evaluate(test_generator)
+            test_loss = test_results[0]
+            test_acc = test_results[1]
+            
             print(f"Train Accuracy: {training_accuracy:.2f}%")
             print(f"Validation Accuracy: {validation_accuracy:.2f}%")
             print(f"Test Accuracy: {test_acc * 100:.2f}%")
 
             # Set the path for saving the model
-            base_model_dir = r"D:\MSSQL+SACAS\SACAS\model\savedModels"
+            base_model_dir = r"F:\SACAS\model\savedModels"
             model_save_path = os.path.join(base_model_dir, f"{course_name}-{schedule}.keras")
 
             # Ensure the directory exists
@@ -863,6 +928,18 @@ def initiate_training(request):
             # Save the model
             model.save(model_save_path)
             print(f"Model saved at {model_save_path}")
+
+            # Professional Touch: Save class labels to a JSON file
+            # This ensures that the mapping of index -> name is always the same
+            # as what the model was trained with.
+            class_labels_path = model_save_path.replace('.keras', '_classes.json')
+            class_indices = train_generator.class_indices
+            # Invert the dictionary to get index -> name
+            labels_mapping = {int(v): k for k, v in class_indices.items()}
+            
+            with open(class_labels_path, 'w') as f:
+                json.dump(labels_mapping, f, indent=4)
+            print(f"Class labels saved at {class_labels_path}")
            
             return JsonResponse({
                 'status': 'success',
@@ -873,7 +950,9 @@ def initiate_training(request):
             })
 
         except Exception as e:
-            return JsonResponse({'status': 'error', 'message': str(e)}, status=500)
+            error_trace = traceback.format_exc()
+            print(f"Training Error: {error_trace}")
+            return JsonResponse({'status': 'error', 'message': str(e), 'trace': error_trace}, status=500)
 
     return JsonResponse({'status': 'error', 'message': 'Invalid request method.'}, status=400)
 
@@ -891,9 +970,9 @@ def initiate_training(request):
 
 # # --- Step 1: Paths ---
 # test_image_path = r"C:\Users\HP\Documents\image\WhatsApp Image 2025-05-16 at 10.32.15 PM.jpeg"
-# model_path = r"D:\MSSQL+SACAS\SACAS\model\savedModels\Compiler construction-Wednesday(08 to 09).keras"
-# specific_train_path = r"D:\MSSQL+SACAS\SACAS\model\splitfaces\Compiler construction-Wednesday(08 to 09)\train"
-# yolo_model_path = r"D:\MSSQL+SACAS\SACAS\model\yolov8n-face.pt"
+# model_path = r"F:\SACAS\model\savedModels\Compiler construction-Wednesday(08 to 09).keras"
+# specific_train_path = r"F:\SACAS\model\splitfaces\Compiler construction-Wednesday(08 to 09)\train"
+# yolo_model_path = r"F:\SACAS\model\yolov8n-face.pt"
 
 # # --- Step 2: Load Models ---
 # model = load_model(model_path)

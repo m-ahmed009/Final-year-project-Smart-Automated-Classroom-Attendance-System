@@ -517,7 +517,7 @@ def enrollment_delete(request, pk):
 #         return None
 
 #     # Load YOLOv8 face detection model
-#     yolo_model = YOLO(r"D:\MSSQL+SACAS\SACAS\model\yolov8n-face.pt")
+#     yolo_model = YOLO(r"F:\SACAS\model\yolov8n-face.pt")
 
 #     # Perform detection
 #     results = yolo_model(img)
@@ -606,8 +606,8 @@ def enrollment_delete(request, pk):
 #     # Log the incoming request details
 #     print(f"Processing dataset for: {course_name_with_schedule}")
 
-#     base_path = r"D:\MSSQL+SACAS\SACAS\model\enrollments"
-#     output_path = r"D:\MSSQL+SACAS\SACAS\model\splitfaces"
+#     base_path = r"F:\SACAS\model\enrollments"
+#     output_path = r"F:\SACAS\model\splitfaces"
 #     course_output_path = os.path.join(output_path, course_name_with_schedule)  # Dynamic formatting
 
 #     # Define train, validation, and test paths
@@ -844,7 +844,7 @@ def enrollment_delete(request, pk):
 #             print(f"Test Accuracy: {test_acc * 100:.2f}%")
 
 #             # Set the path for saving the model
-#             base_model_dir = r"D:\MSSQL+SACAS\SACAS\model\savedModels"
+#             base_model_dir = r"F:\SACAS\model\savedModels"
 #             model_save_path = os.path.join(base_model_dir, f"{course_name}-({schedule}).keras")
 
 #             # Ensure the directory exists
@@ -921,7 +921,7 @@ def crop_face(image_path):
         return None
 
     # Load YOLOv8 face detection model
-    yolo_model = YOLO(r"D:\MSSQL+SACAS\SACAS\model\yolov8n-face.pt")
+    yolo_model = YOLO(r"F:\SACAS\model\yolov8n-face.pt")
 
     # Perform detection
     results = yolo_model(img)
@@ -950,7 +950,7 @@ def crop_face_from_array(img_array):
         return None
 
     # Load YOLOv8 face detection model
-    yolo_model = YOLO(r"D:\MSSQL+SACAS\SACAS\model\yolov8n-face.pt")
+    yolo_model = YOLO(r"F:\SACAS\model\yolov8n-face.pt")
 
     # Perform detection
     results = yolo_model(img_array)
@@ -1064,8 +1064,8 @@ def clear_student_folder(path):
 #  def process_dataset(course_name_with_schedule, request):
 #     print(f"Processing dataset for: {course_name_with_schedule}")
 
-#     base_path = r"D:\MSSQL+SACAS\SACAS\model\enrollments"
-#     output_path = r"D:\MSSQL+SACAS\SACAS\model\splitfaces"
+#     base_path = r"F:\SACAS\model\enrollments"
+#     output_path = r"F:\SACAS\model\splitfaces"
 #     course_output_path = os.path.join(output_path, course_name_with_schedule)
 
 #     # Define train, val, and test output paths
@@ -1176,8 +1176,8 @@ def clear_student_folder(path):
 def process_dataset(course_name_with_schedule, request):
     print(f"Processing dataset for: {course_name_with_schedule}")
 
-    base_path = r"D:\MSSQL+SACAS\SACAS\model\enrollments"
-    output_path = r"D:\MSSQL+SACAS\SACAS\model\splitfaces"
+    base_path = r"F:\SACAS\model\enrollments"
+    output_path = r"F:\SACAS\model\splitfaces"
     course_output_path = os.path.join(output_path, course_name_with_schedule)
 
     # Define train, val, and test output paths
@@ -1383,7 +1383,7 @@ def initiate_training(request):
             print(f"Test Accuracy: {test_acc * 100:.2f}%")
 
             # Set the path for saving the model
-            base_model_dir = r"D:\MSSQL+SACAS\SACAS\model\savedModels"
+            base_model_dir = r"F:\SACAS\model\savedModels"
             model_save_path = os.path.join(base_model_dir, f"{course_name}-{schedule}.keras")
 
             # Ensure the directory exists
@@ -1417,9 +1417,9 @@ def initiate_training(request):
 
 # # --- Step 1: Paths ---
 # test_image_path = r"C:\Users\HP\Documents\image\WhatsApp Image 2025-05-16 at 10.32.15 PM.jpeg"
-# model_path = r"D:\MSSQL+SACAS\SACAS\model\savedModels\Compiler construction-Wednesday(08 to 09).keras"
-# specific_train_path = r"D:\MSSQL+SACAS\SACAS\model\splitfaces\Compiler construction-Wednesday(08 to 09)\train"
-# yolo_model_path = r"D:\MSSQL+SACAS\SACAS\model\yolov8n-face.pt"
+# model_path = r"F:\SACAS\model\savedModels\Compiler construction-Wednesday(08 to 09).keras"
+# specific_train_path = r"F:\SACAS\model\splitfaces\Compiler construction-Wednesday(08 to 09)\train"
+# yolo_model_path = r"F:\SACAS\model\yolov8n-face.pt"
 
 # # --- Step 2: Load Models ---
 # model = load_model(model_path)

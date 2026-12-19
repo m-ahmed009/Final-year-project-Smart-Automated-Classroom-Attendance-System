@@ -6,182 +6,244 @@
 
 {% block css %}
 <style>
-    .toast {
-        color: #000;
-        background-color: #fff;
+    /* Premium UI Styles */
+    .dashboard-container {
+        padding: 20px;
+        font-family: 'Inter', -apple-system, sans-serif;
     }
-    .toast-title {
-        color: #000;
+    .welcome-banner {
+        background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+        color: white;
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 20px 40px rgba(79, 70, 229, 0.25);
+        margin-bottom: 35px;
+        position: relative;
+        overflow: hidden;
     }
-    .toast-message {
-        color: #000;
+    .welcome-banner::after {
+        content: '';
+        position: absolute;
+        top: -50%;
+        right: -10%;
+        width: 350px;
+        height: 350px;
+        background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 70%);
+        border-radius: 50%;
     }
-    .toast-close-button {
-        color: #000;
+    .welcome-content {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 30px;
     }
-    .card-stat {
-        border-left: 4px solid #00cfe8;
+    .welcome-avatar {
+        width: 85px;
+        height: 85px;
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        border: 2px solid rgba(255,255,255,0.4);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        animation: float 6s ease-in-out infinite;
     }
-    .progress-thin {
-        height: 5px;
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-8px); }
+        100% { transform: translateY(0px); }
     }
-    .avatar-content i {
-        font-size: 1.5rem;
+    .stat-widget {
+        background: #ffffff;
+        border-radius: 24px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.03);
+        border: 1px solid #f1f5f9;
+        display: flex;
+        align-items: center;
+        gap: 25px;
+        height: 100%;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
     }
+    .stat-widget:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+        border-color: #e2e8f0;
+    }
+    .stat-icon {
+        width: 65px;
+        height: 65px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .icon-purple { background: #f3e8ff; color: #9333ea; }
+    .icon-blue { background: #eff6ff; color: #3b82f6; }
+    .icon-green { background: #dcfce7; color: #22c55e; }
+    
+    .section-title {
+        font-size: 22px;
+        font-weight: 800;
+        color: #1e293b;
+        margin-bottom: 25px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    
+    .course-card {
+        background: #ffffff;
+        border-radius: 24px;
+        border: 1px solid #f1f5f9;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.03);
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        justify-content: center;
+        padding: 30px;
+        align-items: center;
+        text-align: center;
+    }
+    .course-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 25px 50px rgba(0,0,0,0.1);
+        border-color: #cbd5e1;
+    }
+    .course-icon-large {
+        width: 70px;
+        height: 70px;
+        background: #e0e7ff;
+        color: #4f46e5;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 20px;
+    }
+    /* Ensure feather icons inside specific elements size correctly */
+    .welcome-avatar svg { width: 40px; height: 40px; flex-shrink: 0; }
+    .stat-icon svg { width: 32px; height: 32px; flex-shrink: 0; }
+    .course-icon-large svg { width: 32px; height: 32px; flex-shrink: 0; }
+    
+    /* Global inline icon fixes */
+    span > svg.feather { flex-shrink: 0; vertical-align: middle; }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid">
-
-
-    <!-- Welcome Message -->
-    <div class="row mb-4">
-        <div class="col-12">
-            <div class="card shadow">
-                <div class="card-body">
-                    <div class="d-flex align-items-center">
-                        <div class="flex-shrink-0 me-4">
-                            <div class="avatar bg-rgba-primary p-50" style="width: 60px; height: 60px;">
-                                <div class="avatar-content">
-                                    <i data-feather="user" class="text-primary font-medium-5" style="width: 30px; height: 30px;"></i>
+<section id="dashboard-analytics" class="dashboard-container">
+    <div class="row">
+        <div class="container">
+            <!-- Welcome Banner -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="welcome-banner">
+                        <div class="welcome-content">
+                            <div class="welcome-avatar">
+                                <i data-feather="user"></i>
+                            </div>
+                            <div>
+                                <h1 style="color: white; font-size: 32px; font-weight: 800; margin: 0 0 10px 0; letter-spacing: -0.5px;">Welcome, {{ full_name }}!</h1>
+                                <div style="display: flex; gap: 25px; font-size: 16px; opacity: 0.95; flex-wrap: wrap; align-items: center;">
+                                    {% if faculty.faculty_id %}
+                                    <span style="display: flex; align-items: center; gap: 8px;"><i data-feather="credit-card" style="width:18px;height:18px;"></i> Faculty Code: {{ faculty.faculty_id }}</span>
+                                    {% endif %}
+                                    {% if depart_assign.position %}
+                                    <span style="display: flex; align-items: center; gap: 8px;"><i data-feather="award" style="width:18px;height:18px;"></i> Position: {{ depart_assign.position }}</span>
+                                    {% endif %}
                                 </div>
                             </div>
                         </div>
-                        <div class="flex-grow-1">
-                            <h4 class="mb-1">Welcome, {{ full_name }}!</h4>
-                            {% if faculty.faculty_id %}
-                                <p class="text-muted mb-1">Faculty Code: {{ faculty.faculty_id }}</p>
-                            {% endif %}
-                            {% if depart_assign.position %}
-                                <p class="text-muted mb-0">Position: {{ depart_assign.position }}</p>
-                            {% endif %}
-                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <!-- Stats Cards -->
-    <div class="row">
-        <!-- Card 1: Department -->
-        <div class="col-lg-4 col-md-6 col-12">
-            <div class="card">
-                <div class="card-header d-flex flex-column align-items-start pb-0">
-                    <div class="avatar bg-rgba-primary p-50 m-0">
-                        <div class="avatar-content">
-                            <i data-feather="database" class="text-primary font-medium-5"></i>
+            <!-- Stats Row -->
+            <div class="row mb-5">
+                <!-- Department -->
+                <div class="col-lg-4 col-md-6 mb-4 mb-lg-0">
+                    <div class="stat-widget">
+                        <div class="stat-icon icon-purple">
+                            <i data-feather="layers"></i>
+                        </div>
+                        <div>
+                            <h2 style="margin: 0 0 5px 0; font-size: 20px; font-weight: 800; color: #1e293b; line-height: 1.2;">{{ department }}</h2>
+                            <p style="margin: 0; color: #64748b; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Department</p>
                         </div>
                     </div>
-                    <h2 class="text-bold-700 mt-1 mb-25">{{ department }}</h2>
-                    <p class="mb-0">Department</p>
                 </div>
-                <div class="card-content">
-                    <div id="chart1"></div>
-                </div>
-            </div>
-        </div>
 
-        <!-- Card 2: Total Courses -->
-        <div class="col-lg-4 col-md-6 col-12">
-            <div class="card">
-                <div class="card-header d-flex flex-column align-items-start pb-0">
-                    <div class="avatar bg-rgba-success p-50 m-0">
-                        <div class="avatar-content">
-                            <i data-feather="book" class="text-success font-medium-5"></i>
+                <!-- Total Courses -->
+                <div class="col-lg-4 col-md-6 mb-4 mb-lg-0">
+                    <div class="stat-widget">
+                        <div class="stat-icon icon-blue">
+                            <i data-feather="book"></i>
+                        </div>
+                        <div>
+                            <h2 style="margin: 0 0 5px 0; font-size: 32px; font-weight: 800; color: #1e293b;">{{ total_courses }}</h2>
+                            <p style="margin: 0; color: #64748b; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Total Courses</p>
                         </div>
                     </div>
-                    <h2 class="text-bold-700 mt-1 mb-25">{{ total_courses }}</h2>
-                    <p class="mb-0">Total Courses</p>
                 </div>
-                <div class="card-content">
-                    <div id="chart2"></div>
-                </div>
-            </div>
-        </div>
 
-        <!-- Card 3: Current Semester -->
-        <div class="col-lg-4 col-md-6 col-12">
-            <div class="card">
-                <div class="card-header d-flex flex-column align-items-start pb-0">
-                    <div class="avatar bg-rgba-info p-50 m-0">
-                        <div class="avatar-content">
-                            <i data-feather="calendar" class="text-info font-medium-5"></i>
+                <!-- Current Semester -->
+                <div class="col-lg-4 col-md-12">
+                    <div class="stat-widget">
+                        <div class="stat-icon icon-green">
+                            <i data-feather="calendar"></i>
+                        </div>
+                        <div>
+                            <h2 style="margin: 0 0 5px 0; font-size: 24px; font-weight: 800; color: #1e293b;">{{ current_semester|default:"N/A" }}</h2>
+                            <p style="margin: 0; color: #64748b; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 1px;">Current Semester</p>
                         </div>
                     </div>
-                    <h2 class="text-bold-700 mt-1 mb-25">{{ current_semester }}</h2>
-                    <p class="mb-0">Current Semester</p>
-                </div>
-                <div class="card-content">
-                    <div id="chart3"></div>
                 </div>
             </div>
-        </div>
-        {% for course in assigned_courses %}
-            <div class="col-lg-4 col-md-6 col-12">
-                <div class="card">
-                    <div class="card-header d-flex flex-column align-items-start pb-0">
-                        <div class="avatar bg-rgba-primary p-50 m-0">
-                            <div class="avatar-content">
-                                <i data-feather="book-open" class="text-primary font-medium-5"></i>
-                            </div>
-                        </div>
-                        <h2 class="text-bold-700 mt-1 mb-25">{{ course.course.name }}</h2>
-                        <p class="mb-0">Assigned Course</p>
 
-                    </div>
-                </div>
-            </div>
-            {% empty %}
+            <!-- Courses Section -->
+            <div class="row mt-2">
                 <div class="col-12">
-                    <div class="alert alert-warning">
-                        No courses assigned yet.
+                    <h3 class="section-title">
+                        <i data-feather="layers" style="color: #4f46e5; width: 28px; height: 28px;"></i> Assigned Courses
+                    </h3>
+                </div>
+                
+                {% for course in assigned_courses %}
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="course-card">
+                        <div class="course-icon-large">
+                            <i data-feather="monitor"></i>
+                        </div>
+                        <h4 style="margin: 0 0 10px 0; font-size: 19px; font-weight: 800; color: #1e293b; line-height: 1.3;">{{ course.course.name|upper }}</h4>
+                        <span style="background: #f1f5f9; color: #64748b; padding: 6px 15px; border-radius: 20px; font-size: 13px; font-weight: 700;">Active Course</span>
                     </div>
                 </div>
-            {% endfor %}
-
-        
+                {% empty %}
+                <div class="col-12">
+                    <div style="background: #eff6ff; border: 2px dashed #93c5fd; padding: 50px; text-align: center; border-radius: 24px; color: #3b82f6; font-weight: 700; transition: all 0.3s ease;">
+                        <i data-feather="info" style="width: 40px; height: 40px; margin-bottom: 20px;"></i>
+                        <p style="margin: 0; font-size: 18px;">No courses assigned yet.</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
     </div>
-
-</div>
-
-
+</section>
 {% endblock %}
 
 {% block js %}
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-<script src="https://cdn.jsdelivr.net/npm/@apexcharts/apexcharts@3.35.0"></script>
 <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
-
 <script>
     document.addEventListener('DOMContentLoaded', function () {
-        // Initialize Feather Icons
         feather.replace();
-        
-        // Initialize Charts
-        var options = {
-            chart: {
-                type: 'line',
-                height: 100,
-                zoom: { enabled: false },
-                toolbar: { show: false },
-                sparkline: { enabled: true }
-            },
-            dataLabels: { enabled: false },
-            stroke: { curve: 'smooth', width: 2 },
-            series: [{ name: 'Data', data: [10, 20, 15, 30, 25, 35, 39] }],
-            xaxis: { categories: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'] },
-            yaxis: { show: false },
-            colors: ['#00cfe8'],
-            grid: { show: false },
-            tooltip: { enabled: false }
-        };
-
-        new ApexCharts(document.querySelector("#chart1"), options).render();
-        new ApexCharts(document.querySelector("#chart2"), options).render();
-        new ApexCharts(document.querySelector("#chart3"), options).render();
     });
 </script>
 {% endblock %}
