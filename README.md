@@ -77,6 +77,9 @@ All of these belong to the fields of Machine Learning (ML) and Deep Learning (DL
 
 🙌 Huge thanks to our amazing mentors and teammates who made this vision a reality.
 
+Drive Link For Inspect a additional documents:
+https://drive.google.com/drive/folders/1l-1rwp9wZsOsvIJVRlsQQG0Lx-doQTOd?usp=sharing
+
 
 <img width="1365" height="760" alt="model_saved" src="https://github.com/user-attachments/assets/ade53d5a-2624-4a62-a8dc-2f3c6c0da9c9" />
 
