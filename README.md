@@ -76,3 +76,12 @@ All of these belong to the fields of Machine Learning (ML) and Deep Learning (DL
 🎓 This project was not just an academic milestone — it was an end-to-end AI-powered LMS-integrated solution that reflects what the future of education can look like.
 
 🙌 Huge thanks to our amazing mentors and teammates who made this vision a reality.
+
+
+<img width="1365" height="760" alt="model_saved" src="https://github.com/user-attachments/assets/ade53d5a-2624-4a62-a8dc-2f3c6c0da9c9" />
+
+<img width="1365" height="729" alt="class_crped_faces" src="https://github.com/user-attachments/assets/572cedf1-bedb-4d2e-9baf-a5453bc9276c" />
+
+<img width="1365" height="728" alt="image" src="https://github.com/user-attachments/assets/78c288b5-5336-4496-86db-f739504447fa" />
+
+
